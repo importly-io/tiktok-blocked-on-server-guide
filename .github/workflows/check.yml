@@ -32,6 +32,15 @@ jobs:
         run: yt-dlp --print id "$MISSING" 2>&1 | tail -2 || true
       - name: yt-dlp, a profile
         run: yt-dlp --flat-playlist --playlist-items 1:5 --print id "https://www.tiktok.com/@tiktok" 2>&1 | tail -6 || true
+      - name: yt-dlp, 40 different videos in a row, no pause
+        run: |
+          yt-dlp --flat-playlist --playlist-items 1:40 --print url "https://www.tiktok.com/@tiktok" > urls.txt; wc -l < urls.txt
+          ok=0; n=0; while read -r url; do n=$((n+1)); if yt-dlp -q --print id "$url" > /dev/null 2> err.txt; then ok=$((ok+1)); else echo "$n: $(tail -1 err.txt)"; fi; done < urls.txt
+          echo "$ok of $n worked"
+      - name: yt-dlp without curl-cffi
+        run: |
+          python -m venv plain && plain/bin/pip install -q --pre yt-dlp
+          plain/bin/yt-dlp --print id "$VIDEO" 2>&1 | tail -3 || true
       - name: TikTokApi, headless, no ms_token
         run: |
           cat > t.py <<'PY'
