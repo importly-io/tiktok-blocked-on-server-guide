@@ -1,0 +1,62 @@
+# Runs the guide's commands from a GitHub-hosted runner, a cloud server, so the guide says what really happens there.
+# By hand only: Actions > Check from a cloud server > Run workflow.
+name: Check from a cloud server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VIDEO: https://www.tiktok.com/@scout2015/video/6718335390845095173
+      MISSING: https://www.tiktok.com/@tiktok/video/7000000000000000001
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          pip install -q --pre "yt-dlp[default,curl-cffi]" TikTokApi
+          python -m playwright install --with-deps chromium > /dev/null
+          pip list | grep -i -E "yt-dlp|tiktokapi|playwright|curl"
+      - name: yt-dlp, one public video, five times
+        run: for i in 1 2 3 4 5; do yt-dlp --print "%(id)s %(duration)s" "$VIDEO" 2>&1 | tail -2; sleep 5; done
+      - name: yt-dlp, download the file
+        run: yt-dlp -q -o video.mp4 "$VIDEO" 2>&1 | tail -3; ls -l video.mp4 || true
+      - name: yt-dlp, a video that doesn't exist
+        run: yt-dlp --print id "$MISSING" 2>&1 | tail -2 || true
+      - name: yt-dlp, a profile
+        run: yt-dlp --flat-playlist --playlist-items 1:5 --print id "https://www.tiktok.com/@tiktok" 2>&1 | tail -6 || true
+      - name: TikTokApi, headless, no ms_token
+        run: |
+          cat > t.py <<'PY'
+          import asyncio
+          from TikTokApi import TikTokApi
+
+          async def attempt(name, call):
+              try:
+                  print(name, "->", await asyncio.wait_for(call(), 90))
+              except Exception as error:
+                  print(name, "->", type(error).__name__, str(error)[:300])
+
+          async def main():
+              async with TikTokApi() as api:
+                  await api.create_sessions(num_sessions=1, sleep_after=3, headless=True)
+                  async def video():
+                      return (await api.video(url="https://www.tiktok.com/@scout2015/video/6718335390845095173").info())["id"]
+                  async def user():
+                      return (await api.user("tiktok").info())["userInfo"]["user"]["uniqueId"]
+                  async def posts():
+                      return len([v async for v in api.user("tiktok").videos(count=5)])
+                  await attempt("video.info", video)
+                  await attempt("user.info", user)
+                  await attempt("user.videos", posts)
+
+          asyncio.run(main())
+          PY
+          python t.py 2>&1 | tail -15 || true
