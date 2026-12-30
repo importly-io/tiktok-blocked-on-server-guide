@@ -2,8 +2,6 @@
 
 A guide for developers whose TikTok code ([`TikTok-Api`](https://github.com/davidteather/TikTok-Api) or [`yt-dlp`](https://github.com/yt-dlp/yt-dlp)) returns empty responses, captchas or 403s, usually after moving to a cloud server, a container or a CI job.
 
-*Written by the maker of [Importly](https://www.importly.io/?utm_source=github&utm_medium=guide&utm_campaign=tiktok-blocked), a paid API that appears below as one of the options. Importly also sponsors TikTok-Api. The free fixes come first.*
-
 ## Short answer
 
 Check these before you blame your server's IP:
@@ -13,11 +11,11 @@ Check these before you blame your server's IP:
 3. **Know which kind of request you need.** In our test from a cloud server, single public videos worked and listing a profile's videos through TikTok-Api came back empty.
 4. **Then treat it as a block:** wait minutes rather than seconds, lower your request rate, or try another network.
 
-If your app needs TikTok files, transcripts or metadata all day without someone looking after this, a hosted API is the other route. [**Importly**](https://www.importly.io/?utm_source=github&utm_medium=guide&utm_campaign=tiktok-blocked) takes a TikTok link and returns the **video file, a transcript or the metadata**, and lists a profile's videos. It's free to try, no card required. [See the option below](#5-a-hosted-api).
+If your app needs TikTok files, transcripts or metadata all day without someone looking after this, a hosted API is the other route. Ours, [**Importly**](https://www.importly.io/?utm_source=github&utm_medium=guide&utm_campaign=tiktok-blocked), takes a TikTok link and returns the **video file, a transcript or the metadata**, and lists a profile's videos. It's free to try, no card required. [See the option below](#5-a-hosted-api).
 
 ## What we saw from a cloud server
 
-We ran the same commands on a GitHub-hosted runner, a cloud server, on December 30, 2026, with yt-dlp 2026.12.22 (nightly, with `curl-cffi`) and TikTok-Api 7.4.0 (headless Chromium, no `ms_token`). [The script](.github/workflows/check.yml) is in this repo and [the runs](https://github.com/yyildiz/tiktok-blocked-on-server-guide/actions/workflows/check.yml) are public.
+We ran the same commands on a GitHub-hosted runner, a cloud server, on December 30, 2026, with yt-dlp 2026.12.22 (nightly, with `curl-cffi`) and TikTok-Api 7.4.0 (headless Chromium, no `ms_token`). [The script](.github/workflows/check.yml) is in this repo and [the runs](https://github.com/importly-io/tiktok-blocked-on-server-guide/actions/workflows/check.yml) are public.
 
 | What we asked for | Result from the cloud server |
 |---|---|
@@ -140,7 +138,7 @@ TikTok-Api has [built-in support](https://davidteather.github.io/TikTok-Api/prox
 
 ### 5. A hosted API
 
-[**Importly**](https://www.importly.io/?utm_source=github&utm_medium=guide&utm_campaign=tiktok-blocked) takes the TikTok link and does the fetching, so your server never contacts TikTok.
+Our API, [**Importly**](https://www.importly.io/?utm_source=github&utm_medium=guide&utm_campaign=tiktok-blocked), takes the TikTok link and does the fetching, so your server never contacts TikTok.
 
 ```python
 import os
@@ -182,7 +180,7 @@ A photo post returns its sound, if it has one. What it doesn't do: private posts
 
 ## Same problem with YouTube?
 
-See [YouTube downloads and transcripts fail on your server?](https://github.com/yyildiz/youtube-blocked-on-server-guide)
+See [YouTube downloads and transcripts fail on your server?](https://github.com/importly-io/youtube-blocked-on-server-guide)
 
 ## Corrections
 
